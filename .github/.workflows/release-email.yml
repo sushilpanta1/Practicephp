@@ -1,0 +1,41 @@
+name: Notify Release via Email
+
+on: 
+  release:
+  types: [published]
+
+
+jobs: 
+  send-release-email: 
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout code
+        uses: actions/checkout@v3
+
+      - name: Extract release info
+        id: release_info
+        run: | 
+        echo "RELEASE_TAG=${{ github.event.release.tag_name }}" >> $GITHUB_ENV
+        echo "RELEASE_NAME=${{ github.event.release.name }}" >> $GITHUB_ENV
+        echo "RELEASE_BODY=${{ github.event.release.body }}" >> $GITHUB_ENV
+
+      - name: Send email with release notes
+        uses: dawidd6/action-send-mail@v3
+        with: 
+          server address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.EMAIL_USER }}
+          password: ${{ secretes.EMAIL_PASS }}
+          subject: "New Release: ${{ env.RELEASE_NAME }} (${{ env.RELEASE_TAG }})"
+          to: ${{ secrets.EMAIL_TO }}
+          from: ${{ secrets.EMAIL_USER }}
+          body: |
+              Hello!
+
+              A new release has just been published!
+
+              tag: ${{ ebv.RELEASE_TAG }}
+              
+
+      
